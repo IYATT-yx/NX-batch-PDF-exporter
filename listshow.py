@@ -8,6 +8,7 @@ copyright:  Copyright (c) 2026 IYATT-yx.
 """
 import tkinter as tk
 from tkinter import ttk
+import subprocess
 
 import os
 
@@ -41,6 +42,19 @@ class ListShow(tk.Frame):
         self.columnconfigure(0, weight=1)
 
         self.tree.bind('<Button-3>', self.toggleCheck) # 右键切换选中状态
+        self.tree.bind('<Double-1>', self.openFileLocation) # 双击打开文件所在目录并选中文件
+
+    def openFileLocation(self, event):
+        """
+        双击打开文件所在目录并选中文件（Windows）
+        """
+        rowId = self.tree.identify_row(event.y)
+        if rowId == '':
+            return
+        filePath = os.path.normpath(self.tree.set(rowId)['filePath'])
+        if not os.path.exists(filePath):
+            return
+        subprocess.Popen(['explorer', '/select,', filePath])
 
     def insertPrtList(self, prtList: list[str]):
         """
